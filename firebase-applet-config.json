@@ -1,0 +1,12 @@
+{
+  "projectId": "spatial-facility-jm2sj",
+  "appId": "1:1078840709244:web:c8194b65a52629af7839f9",
+  "apiKey": "AIzaSyA7xkF9-dZZjpManF7K8o079V2ae4hQRFg",
+  "authDomain": "spatial-facility-jm2sj.firebaseapp.com",
+  "firestoreDatabaseId": "presence-attendance-db",
+  "storageBucket": "spatial-facility-jm2sj.firebasestorage.app",
+  "messagingSenderId": "1078840709244",
+  "measurementId": "",
+  "oAuthClientId": "1078840709244-3nc61ncqiga0shrdpebjka79bd0l3i02.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Browser",
+  "description": "A customizable tabbed web browser with private browsing, split view, bookmarks, history, and configurable search.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

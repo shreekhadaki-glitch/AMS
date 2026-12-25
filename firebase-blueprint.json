@@ -1,0 +1,782 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with server-enforced RBAC role.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "teacher", "student"]
+        },
+        "linkedRollNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "RoleInvite": {
+      "title": "RoleInvite",
+      "description": "Admin-managed email allowlist assigning teacher, student, or admin role on sign-in.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "teacher", "student"]
+        },
+        "linkedRollNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "invitedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "role", "linkedRollNumber", "invitedBy", "createdAt", "updatedAt"]
+    },
+    "ClassRoom": {
+      "title": "ClassRoom",
+      "description": "A course or class section managed by a teacher or admin.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "room": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "schedule": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "studentCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "code", "room", "schedule", "studentCount", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student enrolled in a class with an optional compressed face reference image and optional linked email.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "rollNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "studentEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "facePhotoDataUrl": {
+          "type": "string",
+          "maxLength": 32000
+        },
+        "faceEnrolled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "classId", "name", "rollNumber", "department", "facePhotoDataUrl", "faceEnrolled", "createdAt", "updatedAt"]
+    },
+    "AttendanceSession": {
+      "title": "AttendanceSession",
+      "description": "A single attendance taking session for a class and date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "className": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["face_scan", "manual", "mixed"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "completed"]
+        },
+        "presentCount": {
+          "type": "integer"
+        },
+        "lateCount": {
+          "type": "integer"
+        },
+        "absentCount": {
+          "type": "integer"
+        },
+        "totalCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "classId",
+        "className",
+        "date",
+        "method",
+        "status",
+        "presentCount",
+        "lateCount",
+        "absentCount",
+        "totalCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Individual student attendance entry under a session subcollection.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "className": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "sessionDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "rollNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "studentEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["present", "late", "absent", "excused"]
+        },
+        "verification": {
+          "type": "string",
+          "enum": ["face_auto", "manual"]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["high", "medium", "low", "none"]
+        },
+        "markedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "sessionId",
+        "classId",
+        "studentId",
+        "studentName",
+        "rollNumber",
+        "status",
+        "verification",
+        "confidence",
+        "markedAt"
+      ]
+    },
+    "TeacherRegistration": {
+      "title": "TeacherRegistration",
+      "description": "Self-registered teacher profile with subject, subject code, and designation (HOD or Professor). Never stores password.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "subjectCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "designation": {
+          "type": "string",
+          "enum": ["hod", "professor"]
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "subject",
+        "subjectCode",
+        "designation",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentRegistration": {
+      "title": "StudentRegistration",
+      "description": "Self-registered student profile pending or confirmed by a teacher, including detected face thumbnail (never password).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "usn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "sem": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "teacherEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "facePhotoDataUrl": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "rejected"]
+        },
+        "confirmedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "confirmedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "rejectionNote": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "usn",
+        "year",
+        "sem",
+        "phone",
+        "email",
+        "facePhotoDataUrl",
+        "status",
+        "confirmedBy",
+        "confirmedByName",
+        "rejectionNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SelfAttendanceRecord": {
+      "title": "SelfAttendanceRecord",
+      "description": "Immutable daily student self-attendance record marked only after server-side face verification match.",
+      "type": "object",
+      "properties": {
+        "studentUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "teacherEmail": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sessionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sessionTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "subjectCode": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "studentLat": {
+          "type": "number"
+        },
+        "studentLng": {
+          "type": "number"
+        },
+        "distanceMeters": {
+          "type": "number"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "usn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "sem": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "studentEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["present", "absent"]
+        },
+        "verification": {
+          "type": "string",
+          "enum": ["face_match", "auto_absent"]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["high", "medium", "none"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "markedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studentUid",
+        "studentName",
+        "usn",
+        "year",
+        "sem",
+        "studentEmail",
+        "date",
+        "status",
+        "verification",
+        "confidence",
+        "markedAt"
+      ]
+    },
+    "LiveAttendanceSession": {
+      "title": "LiveAttendanceSession",
+      "description": "Teacher-launched timed attendance session with GPS geofence center and radius.",
+      "type": "object",
+      "properties": {
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherEmail": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "teacherName": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "subjectCode": { "type": "string", "maxLength": 24 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "startTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "endTime": { "type": "string", "minLength": 5, "maxLength": 5 },
+        "startAt": { "type": "string", "format": "date-time" },
+        "endAt": { "type": "string", "format": "date-time" },
+        "centerLat": { "type": "number" },
+        "centerLng": { "type": "number" },
+        "radiusMeters": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teacherUid",
+        "teacherEmail",
+        "teacherName",
+        "subject",
+        "subjectCode",
+        "title",
+        "date",
+        "startTime",
+        "endTime",
+        "startAt",
+        "endAt",
+        "centerLat",
+        "centerLng",
+        "radiusMeters",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SemesterConfig": {
+      "title": "SemesterConfig",
+      "description": "Teacher-configured semester start and end dates for a subject/semester.",
+      "type": "object",
+      "properties": {
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherEmail": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "subjectCode": { "type": "string", "maxLength": 24 },
+        "sem": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "endDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teacherUid",
+        "teacherEmail",
+        "subject",
+        "subjectCode",
+        "sem",
+        "label",
+        "startDate",
+        "endDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MonthlyNotificationLog": {
+      "title": "MonthlyNotificationLog",
+      "description": "Log of monthly attendance notification emails sent to students' registered Gmail addresses.",
+      "type": "object",
+      "properties": {
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherEmail": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentEmail": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "usn": { "type": "string", "maxLength": 32 },
+        "month": { "type": "string", "minLength": 7, "maxLength": 7 },
+        "subject": { "type": "string", "maxLength": 100 },
+        "subjectCode": { "type": "string", "maxLength": 24 },
+        "presentCount": { "type": "integer" },
+        "absentCount": { "type": "integer" },
+        "totalCount": { "type": "integer" },
+        "attendanceRate": { "type": "number" },
+        "sentByEmail": { "type": "string", "maxLength": 128 },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teacherUid",
+        "teacherEmail",
+        "studentUid",
+        "studentEmail",
+        "studentName",
+        "usn",
+        "month",
+        "subject",
+        "subjectCode",
+        "presentCount",
+        "absentCount",
+        "totalCount",
+        "attendanceRate",
+        "sentByEmail",
+        "sentAt"
+      ]
+    },
+    "AttendancePolicy": {
+      "title": "AttendancePolicy",
+      "description": "Teacher-configured minimum attendance percentage and near-minimum alert buffer.",
+      "type": "object",
+      "properties": {
+        "teacherUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "teacherEmail": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "minAttendancePct": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "alertBufferPct": { "type": "integer", "minimum": 1, "maximum": 25 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teacherUid", "teacherEmail", "minAttendancePct", "alertBufferPct", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner/admin user profiles with server-enforced roles."
+    },
+    "/roleInvites/{emailId}": {
+      "schema": { "$ref": "#/entities/RoleInvite" },
+      "description": "Admin-managed role assignment allowlist keyed by lowercase email."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/ClassRoom" },
+      "description": "Class sections managed by teachers and admins."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student roster entries with compressed face reference photos and optional linked email."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AttendanceSession" },
+      "description": "Attendance sessions scoped to a teacher/admin and class."
+    },
+    "/sessions/{sessionId}/records/{studentId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Per-student attendance record inside an attendance session."
+    },
+    "/teacherRegistrations/{teacherUid}": {
+      "schema": { "$ref": "#/entities/TeacherRegistration" },
+      "description": "Teacher self-registrations containing full name, subject, subject code, and HOD/Professor role."
+    },
+    "/studentRegistrations/{studentUid}": {
+      "schema": { "$ref": "#/entities/StudentRegistration" },
+      "description": "Student self-registrations with face portrait awaiting teacher identity confirmation."
+    },
+    "/selfAttendance/{recordId}": {
+      "schema": { "$ref": "#/entities/SelfAttendanceRecord" },
+      "description": "Daily or session-scoped face & GPS-verified student attendance check-ins."
+    },
+    "/liveSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LiveAttendanceSession" },
+      "description": "Teacher-launched timed GPS-geofenced attendance sessions."
+    },
+    "/semesterConfigs/{configId}": {
+      "schema": { "$ref": "#/entities/SemesterConfig" },
+      "description": "Teacher-defined semester start and end dates scoped per teacherEmail."
+    },
+    "/monthlyNotifications/{notifId}": {
+      "schema": { "$ref": "#/entities/MonthlyNotificationLog" },
+      "description": "Audit log of monthly attendance notification emails sent via Gmail."
+    },
+    "/attendancePolicies/{teacherUid}": {
+      "schema": { "$ref": "#/entities/AttendancePolicy" },
+      "description": "Teacher-defined minimum attendance threshold and warning buffer readable by assigned students."
+    }
+  }
+}
